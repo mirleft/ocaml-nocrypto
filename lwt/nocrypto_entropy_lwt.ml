@@ -38,8 +38,7 @@ let attach ~period ?(device = device) g =
   let buf = Cstruct.create chunk in
   let seed () =
     Lwt_cstruct.(complete (read fd) buf) >|= fun () -> Rng.reseed ~g buf in
-  let remove =
-      Lwt_sequence.add_r (background ~period seed) Lwt_main.enter_iter_hooks in
+  let remove = Lwt_main.Enter_iter_hooks.add_last (background ~period seed) in
   { g ; fd ; remove }
 
 let stop t =
